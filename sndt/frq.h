@@ -12,6 +12,7 @@ typedef void *pfrq_t;
 #endif
 
 int      frq_nfreqs();
+int      frq_used_freqs(pfrq_t frq);
 double   frq_frequency(int i);
 
 pfrq_t   frq_new(pampl_t a, void (*progress_cb)(void *, double), void *data);

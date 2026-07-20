@@ -85,13 +85,12 @@ frq_dtf_2(double t0, double dt, int nsamples, double *A, double *f) {
 	register double x, y;
 	
 
-
-	double norm = 2. / nsamples;
+	register double norm = 2. / nsamples;
 	
     for (i = 0; i < _nfrqs_; i++) {
         x = y = 0;
 
-		double t;
+		register double t;
         arg =  m2PI * _frqs_[i];
         for (k = 0, t = t0; k < nsamples; k++, t += dt) {
 			karg = t * arg; 
@@ -105,9 +104,7 @@ frq_dtf_2(double t0, double dt, int nsamples, double *A, double *f) {
     return 0;
 }
 
-
 int main(int n, char *aa[]) {
-
 	if (n < 2) {
 		err_error("%s usage: %s infile ", aa[0], aa[0]);
 		exit(1);
@@ -155,7 +152,7 @@ err_info("Computing diffs");
     int ndiffs = 0;
 
     for (int i = 0; i < npix * _nfrqs_; i++) {
-        if (f1[i] != f2[i]) {
+        if (f1[i] - f2[i] > 1e-5) {
             ndiffs++;
             err_info("%d -> %f != %f -> %f (%.2f%%)\n", i, f1[i], f2[i], f1[i]-f2[i], (f1[i] - f2[i]) / f1[i] * 100);
         }

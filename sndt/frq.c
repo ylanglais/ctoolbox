@@ -53,6 +53,24 @@ frq_nfreqs() {
 	return _nfrqs_;
 }
 
+int
+frq_used_freqs(pfrq_t frq) {
+	static int used = 0;
+	static double eps = 1e-5;
+	if (used > 0) return used;
+
+	if (!frq) return -1;
+	if (frq->samples < 1) return -2;
+	for (int i = _nfrqs_ - 1; i >= 0; i--) {
+		for (int j = 0; j < frq->samples; j++) {
+			if (frq_get(frq, j, i) > eps) {
+				return (used = i);
+			}
+		}
+	}
+	return 1;
+}
+
 double
 frq_frequency(int i) {
 	if (i < 0 || i >= _nfrqs_) return 0.;
@@ -80,45 +98,23 @@ frq_dtf(double t0, double dt, int nsamples, double *A, double *f) {
 	static double m2PI = 2. * M_PI;
     register int i, k;
     register double arg, karg;
-	register double *x, *y;
+	register double x, y;
+	register double norm = 2. / nsamples;
 	
-    if (!(x  = (double *) malloc(_nfrqs_ * sizeof(double)))) {
-		return 2;
-	}
-    if (!(y  = (double *) malloc(_nfrqs_ * sizeof(double)))) {
-		free(x);
-		return 3;
-	}
-err_info("%d samples @%p", nsamples, A);
-
-	// double max = 0;
     for (i = 0; i < _nfrqs_; i++) {
-        x[i] = 0;
-        y[i] = 0;
+        x = y = 0;
 
-		double t;
+		register double t;
         arg =  m2PI * _frqs_[i];
         for (k = 0, t = t0; k < nsamples; k++, t += dt) {
 			karg = t * arg; 
-			/* y1 part = 0 */
-            x[i] +=   A[k] * cos(karg); /* + y1[k] * sin(karg); */
-            y[i] += - A[k] * sin(karg); /* + y1[k] * cos(karg); */
-			/*
-			if (k == nsamples - 1) {
-				double M = x[i] * x[i] + y[i] * y[i]);
-				if ( M > max) max = M;
-			}
-			*/
+            x +=   A[k] * cos(karg); 
+            y += - A[k] * sin(karg); 
         }
-		/* Normalize: */
-		x[i] *= 2. / (double) nsamples; 
-		y[i] *= 2. / (double) nsamples;
-    }
-
-	for (i = 0; i < _nfrqs_; i++) {
-		f[i] = sqrt(x[i] * x[i] + y[i] * y[i]);	
+		x *= norm; 
+		y *= norm;
+		f[i] = sqrt(x * x + y * y);	
 	}
-	free(x); free(y);
     return 0;
 }
 
@@ -234,6 +230,8 @@ typedef struct _tdfs_t {
 	double 	*f;
 	void (*progress_cb)(void *);
 	void *data;
+	int	  ifmin;
+	int	  ifmax;
 } dtfs_t, *pdtfs_t;
 
 int
@@ -241,49 +239,39 @@ frq_dtfs(void * data) {
 	static double m2PI = 2. * M_PI;
     register int i, k;
     register double arg, karg;
-	register double *x, *y;
+	register double x, y;
 	pdtfs_t dtfs;
+
 	if (!data) return 1;
 	dtfs = (pdtfs_t) data;
-	
-    if (!(x  = (double *) malloc(_nfrqs_ * sizeof(double)))) {
-		return 2;
-	}
-    if (!(y  = (double *) malloc(_nfrqs_ * sizeof(double)))) {
-		free(x);
-		return 3;
-	}
-	
-err_info("%d samples @%p", dtfs->nsamples, dtfs->A);
+
+
+	err_info("%d samples @%p", dtfs->nsamples, dtfs->A);
+
+	register double norm = 2. / dtfs->nsamples;
 
 	double max = 0;
     for (i = 0; i < _nfrqs_; i++) {
-        x[i] = 0;
-        y[i] = 0;
+        x = 0;
+        y = 0;
 
 		double t;
         arg =  m2PI * _frqs_[i];
         for (k = 0, t = dtfs->t0; k < dtfs->nsamples; k++, t += dtfs->dt) {
 			karg = t * arg; 
-			/* y1 part = 0 */
-            x[i] +=   dtfs->A[k] * cos(karg); /* + y1[k] * sin(karg); */
-            y[i] += - dtfs->A[k] * sin(karg); /* + y1[k] * cos(karg); */
-			if (k == dtfs->nsamples - 1) {
-				double M = sqrt(x[i] * x[i] + y[i] * y[i]);
-				if ( M > max) max = M;
-			}
+            x +=   dtfs->A[k] * cos(karg); 
+            y += - dtfs->A[k] * sin(karg);
         }
 		/* Normalize: */
-		x[i] *= 2. / (double) dtfs->nsamples; 
-		y[i] *= 2. / (double) dtfs->nsamples;
+		x *= norm;
+		y *= norm;
+		double M = sqrt(x * x + y * y);
+		if ( M > max) max = M;
+		dtfs->f[i] = M;
+		if (M > 1e-5 && dtfs->ifmin > i) dtfs->ifmin = i;
+		if (M > 1e-5 && dtfs->ifmax < i) dtfs->ifmax = i;
     }
-
-	for (i = 0; i < _nfrqs_; i++) {
-		dtfs->f[i] = sqrt(x[i] * x[i] + y[i] * y[i]);	
-	}
-	free(x); free(y);
 	if (dtfs->progress_cb) dtfs->progress_cb(dtfs->data);
-
     return 0;
 }
 
@@ -358,6 +346,8 @@ frq_new_thpo(pampl_t a, int nthreads, void (*progress_cb)(void *), void *data) {
 		d.f           = frq->frqs + (pix * _nfrqs_);
 		d.progress_cb = progress_cb;
 		d.data        = data;
+		d.ifmin       = _nfrqs_;
+		d.ifmax       = 0;
 
 		p = dyna_push(da, (char *) &d);
 		thpo_push(tp, pix, p);
