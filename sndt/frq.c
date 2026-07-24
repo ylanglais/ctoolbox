@@ -55,9 +55,9 @@ frq_nfreqs() {
 
 int
 frq_used_freqs(pfrq_t frq) {
-	static int used = 0;
+	int used = 0;
 	static double eps = 1e-5;
-	if (used > 0) return used;
+	//if (used > 0) return used;
 
 	if (!frq) return -1;
 	if (frq->samples < 1) return -2;
@@ -68,7 +68,7 @@ frq_used_freqs(pfrq_t frq) {
 			}
 		}
 	}
-	return 1;
+	return frq_nfreqs();
 }
 
 double
@@ -101,6 +101,7 @@ frq_dtf(double t0, double dt, int nsamples, double *A, double *f) {
 	register double x, y;
 	register double norm = 2. / nsamples;
 	
+	double max = 0, min = 1, M;
     for (i = 0; i < _nfrqs_; i++) {
         x = y = 0;
 
@@ -113,8 +114,12 @@ frq_dtf(double t0, double dt, int nsamples, double *A, double *f) {
         }
 		x *= norm; 
 		y *= norm;
-		f[i] = sqrt(x * x + y * y);	
+		M = sqrt(x * x + y * y);	
+		f[i] = M;
+		if ( M > max) max = M;
+		if ( M < min) min = M;
 	}
+	err_info("min: %f, max: %f", min, max);
     return 0;
 }
 
@@ -250,7 +255,7 @@ frq_dtfs(void * data) {
 
 	register double norm = 2. / dtfs->nsamples;
 
-	double max = 0;
+	double max = 0, min = 1;
     for (i = 0; i < _nfrqs_; i++) {
         x = 0;
         y = 0;
@@ -267,11 +272,13 @@ frq_dtfs(void * data) {
 		y *= norm;
 		double M = sqrt(x * x + y * y);
 		if ( M > max) max = M;
+		if ( M < min) min = M;
 		dtfs->f[i] = M;
 		if (M > 1e-5 && dtfs->ifmin > i) dtfs->ifmin = i;
 		if (M > 1e-5 && dtfs->ifmax < i) dtfs->ifmax = i;
     }
 	if (dtfs->progress_cb) dtfs->progress_cb(dtfs->data);
+	err_info("min: %f, max: %f", min, max);
     return 0;
 }
 
