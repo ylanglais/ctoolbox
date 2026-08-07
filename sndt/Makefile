@@ -20,7 +20,7 @@ clean:
 	
 libsndt${lib}: ${SNDT_OBJS}
 	@echo -n ">>> Make sndt library $@...";\
-	${CC}    ${CCFLAGS} ${LDOPT} -o $@ ${SNDT_OBJS} ${LIBOPT} -lsndfile -lm ;\
+	${CC}    ${CCFLAGS} ${LDOPT} -o $@ ${SNDT_OBJS} ${LIBOPT} -L${HOME}/lib -ltbx -lsndfile -lm ;\
 	$(call status)
 
 test-ampl: ampl.c wav.o frq.o
