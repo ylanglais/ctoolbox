@@ -1,0 +1,1 @@
+#define DLSPY_GLIBC_VERSION "GLIBC_2.34"

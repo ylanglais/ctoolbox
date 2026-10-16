@@ -1,4 +1,4 @@
-$size=5;
+$size=6;
 
 $prefix = "mat${size}_";
 $type   = "${prefix}t";
