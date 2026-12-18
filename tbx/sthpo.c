@@ -5,9 +5,7 @@
 	Yann LANGLAIS
 
 	Changelog:
-	04/09/2001  2.0 fixes, use of the new memory allocator, ...
-	11/03/2002	2.5 Make code reentrant w/ pthread_mutexes 	
-	08/04/2004	3.0 reentrant fixes, interface cleaning & commenting.
+	30/05/2016	!.0 initial version
 */
 
 #include <errno.h>

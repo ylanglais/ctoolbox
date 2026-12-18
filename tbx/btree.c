@@ -65,6 +65,7 @@ pbtree_t btree_new(comp_t comp) {
 	btree->comp = comp;
 	#ifdef __REENTRANT__
 	btree->mp = (pthread_mutex_t *) mem_zmalloc(sizeof(pthread_mutex_t));
+	pthread_mutex_init(btree->mp, NULL);
 	#endif
 	return btree;
 }

@@ -92,6 +92,7 @@ list_new() {
 
 	#ifdef __REENTRANT__
 	pl->mp = (pthread_mutex_t *) mem_zmalloc(sizeof(pthread_mutex_t));
+	pthread_mutex_init(pl->mp, NULL);
 	#endif
 
 	/* return pointer to list */

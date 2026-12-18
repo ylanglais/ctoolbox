@@ -102,6 +102,7 @@ ppstore_t pstore_new(char *filename, size_t unit, size_t grain) {
 	if (!(ps->mp = (pthread_mutex_t *) mem_zmalloc(sizeof(pthread_mutex_t)))) {
 		return pstore_destroy(ps);
 	}
+	pthread_mutex_init(ps->mp, NULL);
 	#endif
 
 	if (!ps->unit) {

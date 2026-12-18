@@ -122,6 +122,7 @@ dyna_new(size_t unit, size_t grain) {
 	da->allocated = grain;
 	#ifdef __REENTRANT__
 	da->mp = (pthread_mutex_t *) mem_zmalloc(sizeof(pthread_mutex_t));
+	pthread_mutex_init(da->mp, NULL);
 	#endif
 	return da;
 }

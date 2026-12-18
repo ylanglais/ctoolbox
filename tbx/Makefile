@@ -58,7 +58,7 @@ TARGETS_TEST_RE	 = test-re-pcre test-re-pcre2 test-re-posix
 
 TARGETS_TEST     = test-argts test-atr test-atree test-patr test-btree test-cmbs test-csv test-fsf  \
 				   test-tree test-hash test-getl test-graph test-dyna test-fifo test-lifo test-list test-index test-str \
-				   test-re test-rexp test-map test-pal test-pipe test-parr test-sthpo test-thpo test-mlock test-pstore test-tstmr  \
+				   test-re test-rexp test-map test-pal test-pipe test-parr test-sthpo test-storage test-thpo test-mlock test-pstore test-tstmr  \
 				   test-shmem test-byar test-fmt test-crc_32 test-cryp test-tuples test-udp test-log \
 				   test-zprs test-b64 $(TARGETS_TEST_RE) test-hds
 
@@ -337,6 +337,10 @@ PSTORE_O = err.o pal.o tstmr.o fmt.o mem.o
 test-pstore: pstore.c ${PSTORE_O}
 	@$(call build_test,${PSTORE_O},,)
 
+STORAGE_O = err.o mem.o tstmr.o
+test-storage: storage.c ${STORAGE_O}
+	$(call build_test,${STORAGE_O},,)
+
 SHMEM_O = 
 test-shmem: shmem.c ${SHMEM_O}
 	@$(call build_test,${SHMEM_O},,)
@@ -448,9 +452,9 @@ test-hash++: test-hash++.cc hash.hh hash.c err.o mem.o storage.o tstmr.o coverag
  	${CCC} ${CCFLAGS} test-hash++.cc -D__HASH_STATISTICS__ -I. -o test-hash++ err.o mem.o storage.o tstmr.o coverage.o hash.stats.o; \
 	$(call status)
 
-test-atr++: test-atr++.cc storage.hh atr.hh atr.h mem.o storage.o atr.o
+test-atr++: test-atr++.cc storage.hh atr.hh atr.h mem.o storage.o atr.o err.o tstmr.o
 	@echo -n ">>> Make $@..."; \
-	${CCC} ${CCFLAGS} test-atr++.cc -I. -o test-atr++ storage.o atr.o mem.o ; \
+	${CCC} ${CCFLAGS} test-atr++.cc -I. -o test-atr++ storage.o atr.o mem.o err.o tstmr.o; \
 	$(call status)
 
 test-dyna++: dyna.hh test-dyna++.cc dyna.o mem.o 

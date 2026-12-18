@@ -108,7 +108,7 @@ cryp_encrypt(unsigned char *data, size_t *len, cryp_algo_t algo, char *key, char
 
 	olen = *len + 16 - (*len % 16);
 
-	if (!(output = (unsigned char *) malloc(olen))) {
+	if (!(output = (unsigned char *) malloc(olen+1))) {
 		EVP_CIPHER_CTX_free(ctx);
 		return NULL;
 	}
@@ -143,7 +143,7 @@ cryp_decrypt(unsigned char *data, size_t *len, cryp_algo_t algo, char *key, char
     EVP_DecryptInit_ex(ctx, NULL, NULL, (const unsigned char *) key, (const unsigned char *) iv);
 
 	olen = *len;
-	if (!(out = malloc(olen * sizeof(unsigned char)))) {	
+	if (!(out = malloc((olen+1) * sizeof(unsigned char)))) {	
 		return NULL;	
 	}
 	memset(out, 0, olen);

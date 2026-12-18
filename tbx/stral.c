@@ -159,6 +159,7 @@ stral_new() {
 	
 	#ifdef __REENTRANT__
 	s->mp = (pthread_mutex_t *) mem_zmalloc(sizeof(pthread_mutex_t));
+	pthread_mutex_init(s->mp, NULL);
 	#endif
 	return s;
 }

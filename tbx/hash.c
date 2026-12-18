@@ -141,6 +141,7 @@ phash_t hash_new_set(size_t size, f_hashcode_t f_hashcode) {
 
 	#ifdef __REENTRANT__
 	ph->mp = (pthread_mutex_t *) mem_zmalloc(sizeof(pthread_mutex_t));
+	pthread_mutex_init(ph->mp, NULL);
 	#endif
 	return ph;
 }
